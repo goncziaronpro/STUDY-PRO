@@ -1,0 +1,432 @@
+
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f6f8">
+  <title>STUDY PRO — Your Personal Learning Space</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+
+<header class="top">
+  <a class="logo" href="#">
+    <span class="logo-mark">S</span>
+    STUDY PRO
+  </a>
+
+  <div class="top-right">
+    <span id="who"></span>
+    <button id="logout" class="quiet hidden">
+      Kijelentkezés
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- BEJELENTKEZÉS -->
+
+  <section id="auth" class="auth">
+
+    <div class="intro">
+      <span class="kicker">YOUR PERSONAL LEARNING SPACE</span>
+
+      <h1>
+        Tanulás.<br>
+        <em>Új szinten.</em>
+      </h1>
+
+      <p>
+        Egy hely, ahol a gyakorlásból magabiztosság,
+        a kíváncsiságból tudás lesz.
+      </p>
+
+      <div class="chips">
+        <span>1–8. évfolyam</span>
+        <span>Okos tesztek</span>
+        <span>Saját fejlődés</span>
+      </div>
+    </div>
+
+    <div class="authbox">
+
+      <div class="tabs">
+        <button class="tab active" data-tab="login">
+          Bejelentkezés
+        </button>
+
+        <button class="tab" data-tab="signup">
+          Regisztráció
+        </button>
+      </div>
+
+      <div id="authmsg" class="msg hidden"></div>
+
+      <form id="login">
+
+        <label>
+          E-mail-cím
+          <input name="email" type="email"
+            placeholder="nev@email.com" required>
+        </label>
+
+        <label>
+          Jelszó
+          <input name="password" type="password"
+            minlength="8" required>
+        </label>
+
+        <button class="primary wide">
+          Bejelentkezés <span>→</span>
+        </button>
+
+        <button type="button" id="forgot" class="link">
+          Elfelejtett jelszó?
+        </button>
+
+      </form>
+
+      <form id="signup" class="hidden">
+
+        <label>
+          Teljes név
+          <input name="name" required maxlength="80">
+        </label>
+
+        <label>
+          E-mail-cím
+          <input name="email" type="email" required>
+        </label>
+
+        <label>
+          Jelszó
+          <input name="password" type="password"
+            minlength="8" required>
+        </label>
+
+        <button class="primary wide">
+          Fiók létrehozása <span>→</span>
+        </button>
+
+        <p class="hint">
+          A regisztráció után e-mailes megerősítésre
+          lehet szükség.
+        </p>
+
+      </form>
+    </div>
+
+  </section>
+
+
+  <!-- TANULÓI VEZÉRLŐPULT -->
+
+  <section id="dashboard" class="hidden">
+
+    <div class="welcome">
+
+      <div>
+        <span class="kicker">TANULÓI IRÁNYÍTÓPULT</span>
+
+        <h1>
+          Szia, <b id="name">Tanuló</b>!
+        </h1>
+
+        <p class="sub">
+          Mivel foglalkozzunk ma?
+        </p>
+      </div>
+
+      <label class="grade">
+        Évfolyam
+
+        <select id="grade">
+          <option value="">Válassz</option>
+        </select>
+      </label>
+
+    </div>
+
+
+    <!-- STATISZTIKÁK -->
+
+    <div class="stats">
+
+      <article>
+        <small>ÖSSZPONT</small>
+        <strong id="points">0</strong>
+        <span>Megszerezted</span>
+      </article>
+
+      <article>
+        <small>KITÖLTÖTT TESZT</small>
+        <strong id="count">0</strong>
+        <span>Gyakorlásban vagy</span>
+      </article>
+
+      <article>
+        <small>LEGJOBB EREDMÉNY</small>
+        <strong id="best">—</strong>
+        <span>Százalék</span>
+      </article>
+
+    </div>
+
+
+    <!-- TANTÁRGYAK -->
+
+    <div class="section-title">
+
+      <div>
+        <span class="kicker">TANULÁSI TERÜLETEK</span>
+        <h2>Válassz tantárgyat</h2>
+      </div>
+
+      <button id="allsubjects" class="quiet">
+        Összes tantárgy
+      </button>
+
+    </div>
+
+    <div id="subjects" class="subjects"></div>
+
+
+    <!-- TESZTEK ÉS TESZTKÉRÉS -->
+
+    <div class="columns">
+
+      <section class="card">
+
+        <span class="kicker">NEKED AJÁNLJUK</span>
+
+        <h2>Elérhető tesztek</h2>
+
+        <div id="tests" class="items">
+          <p class="sub">
+            Válassz évfolyamot a tesztekhez.
+          </p>
+        </div>
+
+      </section>
+
+
+      <section class="card">
+
+        <span class="kicker">EGYEDI GYAKORLÁS</span>
+
+        <h2>Kérj új tesztet</h2>
+
+        <form id="request">
+
+          <label>
+            Tantárgy
+            <input name="subject" required
+              placeholder="Pl. földrajz">
+          </label>
+
+          <label>
+            Téma
+            <input name="topic" required
+              placeholder="Pl. Magyarország nagytájai">
+          </label>
+
+          <label>
+            Feladattípus
+
+            <select name="format">
+              <option>Vegyes teszt</option>
+              <option>Vaktérkép</option>
+              <option>Feleletválasztós</option>
+              <option>Igaz-hamis</option>
+              <option>Villámkérdések</option>
+              <option>Dolgozat</option>
+            </select>
+          </label>
+
+          <label>
+            Megjegyzés
+            <textarea name="details" rows="2"></textarea>
+          </label>
+
+          <button class="secondary wide">
+            Kérés elküldése ↗
+          </button>
+
+        </form>
+
+      </section>
+
+    </div>
+
+
+    <!-- ADMIN ÉS TANÁRI KÖZPONT -->
+
+    <section id="staff" class="card hidden">
+
+      <div class="section-title">
+
+        <div>
+          <span class="kicker">STUDY PRO CONTROL</span>
+          <h2>Tanári és admin központ</h2>
+        </div>
+
+        <span class="role" id="role"></span>
+
+      </div>
+
+
+      <!-- TANÁR MEGHÍVÁSA -->
+
+      <div id="admin-only" class="hidden">
+
+        <h3>Tanár meghívása</h3>
+
+        <form id="invite" class="inline">
+
+          <input name="email" type="email"
+            placeholder="tanar@iskola.hu" required>
+
+          <button class="primary">
+            Meghívó küldése
+          </button>
+
+        </form>
+
+      </div>
+
+
+      <!-- TESZT LÉTREHOZÁSA -->
+
+      <h3>Teszt létrehozása</h3>
+
+      <form id="publish" class="publish">
+
+        <div class="two">
+
+          <label>
+            Teszt címe
+            <input name="title" required>
+          </label>
+
+          <label>
+            Tantárgy
+            <input name="subject" required>
+          </label>
+
+          <label>
+            Évfolyam
+            <select name="grade" class="grades"></select>
+          </label>
+
+          <label>
+            Feladattípus
+
+            <select name="format">
+              <option>Vegyes teszt</option>
+              <option>Vaktérkép</option>
+              <option>Feleletválasztós</option>
+              <option>Igaz-hamis</option>
+              <option>Villámkérdések</option>
+            </select>
+          </label>
+
+        </div>
+
+        <label>
+          Kérdések JSON formátumban
+
+          <textarea name="questions" rows="10" required spellcheck="false">[
+  {
+    "question": "Mi Magyarország legnagyobb tava?",
+    "options": [
+      "Balaton",
+      "Velencei-tó",
+      "Tisza-tó",
+      "Fertő"
+    ],
+    "answer": 0,
+    "explanation": "A Balaton Magyarország legnagyobb tava."
+  }
+]</textarea>
+
+        </label>
+
+        <p class="hint">
+          Az answer a helyes válasz sorszáma,
+          nullától számolva.
+        </p>
+
+        <button class="primary">
+          Teszt közzététele
+        </button>
+
+      </form>
+
+
+      <h3>Beérkezett tesztkérések</h3>
+
+      <div id="requests" class="items"></div>
+
+    </section>
+
+  </section>
+
+
+  <!-- TESZT KITÖLTÉSE -->
+
+  <section id="quiz" class="hidden">
+
+    <button id="back" class="link">
+      ← Vissza
+    </button>
+
+    <div class="quiz card">
+
+      <div class="quizhead">
+        <span class="kicker" id="quizsubject"></span>
+        <span id="qcount"></span>
+      </div>
+
+      <div class="bar">
+        <i id="bar"></i>
+      </div>
+
+      <h2 id="question"></h2>
+
+      <div id="options" class="options"></div>
+
+      <p id="feedback" class="msg hidden"></p>
+
+      <button id="next" class="primary" disabled>
+        Következő →
+      </button>
+
+    </div>
+
+  </section>
+
+
+  <div id="toast" class="toast hidden"></div>
+
+</main>
+
+
+<footer>
+  <span>STUDY PRO © 2026</span>
+  <span>LEARN WITH CONFIDENCE.</span>
+</footer>
+
+
+<script src="app.js"></script>
+
+</body>
+</html>
